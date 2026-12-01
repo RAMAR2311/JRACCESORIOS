@@ -755,7 +755,7 @@ def eliminar_venta(sale_id):
                             saldo_anterior=Decimal(saldo_ant_env),
                             saldo_nuevo=Decimal(envase.stock_unidades),
                             motivo=f"Anulación venta #{venta.id}: devolución de {detalle.cantidad_vendida} u. de {envase.nombre}",
-                            sale_id=venta.id,
+                            sale_id=None,
                             user_id=current_user.id
                         )
                         db.session.add(mov_env)
@@ -774,7 +774,7 @@ def eliminar_venta(sale_id):
                             saldo_anterior=saldo_ant_es,
                             saldo_nuevo=esencia.stock_gramos_disponibles,
                             motivo=f"Anulación venta #{venta.id}: reintegro de {detalle.gramos_totales:,.2f}g de esencia",
-                            sale_id=venta.id,
+                            sale_id=None,
                             user_id=current_user.id
                         )
                         db.session.add(mov_es)
@@ -794,7 +794,7 @@ def eliminar_venta(sale_id):
                             saldo_anterior=saldo_ant_es,
                             saldo_nuevo=esencia.stock_gramos_disponibles,
                             motivo=f"Anulación venta #{venta.id}: reintegro de {detalle.gramos_totales:,.2f}g de esencia (Recarga)",
-                            sale_id=venta.id,
+                            sale_id=None,
                             user_id=current_user.id
                         )
                         db.session.add(mov_es)
@@ -814,7 +814,7 @@ def eliminar_venta(sale_id):
                             saldo_anterior=Decimal(saldo_ant_loc),
                             saldo_nuevo=Decimal(locion.stock_unidades),
                             motivo=f"Anulación venta #{venta.id}: devolución de {locion.nombre}",
-                            sale_id=venta.id,
+                            sale_id=None,
                             user_id=current_user.id
                         )
                         db.session.add(mov_loc)
@@ -852,9 +852,10 @@ def eliminar_venta(sale_id):
                     )
                     db.session.add(ajuste)
                     
-        # Desvincular autorizaciones de precio asociadas a esta venta
+        # Desvincular autorizaciones de precio y movimientos de perfumería asociados a esta venta
         from models import PriceApproval
         PriceApproval.query.filter_by(sale_id=venta.id).update({'sale_id': None, 'estado': 'cancelada'})
+        PerfumeriaMovimiento.query.filter_by(sale_id=venta.id).update({'sale_id': None})
 
         # Eliminar Venta y Detalles (Cascada)
         db.session.delete(venta)
